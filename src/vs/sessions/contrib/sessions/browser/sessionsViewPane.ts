@@ -6,9 +6,11 @@
 import './media/sessionsViewPane.css';
 import * as DOM from '../../../../base/browser/dom.js';
 import { Codicon } from '../../../../base/common/codicons.js';
+import { KeybindingLabel } from '../../../../base/browser/ui/keybindingLabel/keybindingLabel.js';
 import { Event } from '../../../../base/common/event.js';
 import { KeyCode, KeyMod } from '../../../../base/common/keyCodes.js';
 import { autorun } from '../../../../base/common/observable.js';
+import { OS } from '../../../../base/common/platform.js';
 import { ContextKeyExpr, IContextKey, IContextKeyService, RawContextKey } from '../../../../platform/contextkey/common/contextkey.js';
 import { EditorsVisibleContext } from '../../../../workbench/common/contextkeys.js';
 import { IContextMenuService } from '../../../../platform/contextview/browser/contextView.js';
@@ -160,6 +162,15 @@ export class AgenticSessionsViewPane extends ViewPane {
 		this._register(newSessionButton.onDidClick(() => this.activeSessionService.openNewSessionView()));
 
 		const buttonLabel = $('.new-session-button-label');
+		const keybindingHint = $('span.new-session-keybinding-hint');
+		const keybindingHintLabel = this._register(new KeybindingLabel(keybindingHint, OS, {
+			disableTitle: true,
+			keybindingLabelBackground: 'transparent',
+			keybindingLabelForeground: 'inherit',
+			keybindingLabelBorder: 'transparent',
+			keybindingLabelBottomBorder: undefined,
+			keybindingLabelShadow: undefined,
+		}));
 		DOM.append(buttonLabel, ...Array.from(newSessionButton.element.childNodes));
 		DOM.reset(newSessionButton.element, buttonLabel);
 		const updateNewSessionButtonKeybinding = () => {
@@ -175,8 +186,9 @@ export class AgenticSessionsViewPane extends ViewPane {
 				? localize('newSessionButtonAriaLabel', "New Session ({0})", keybindingAriaLabel)
 				: localize('newSessionButtonAriaLabelWithoutKeybinding', "New Session"));
 			DOM.reset(newSessionButton.element, buttonLabel);
-			if (keybindingLabel) {
-				DOM.append(newSessionButton.element, $('span.new-session-keybinding-hint', undefined, keybindingLabel));
+			keybindingHintLabel.set(keybinding);
+			if (keybinding) {
+				DOM.append(newSessionButton.element, keybindingHint);
 			}
 		};
 		this._register(Event.runAndSubscribe(this.keybindingService.onDidUpdateKeybindings, updateNewSessionButtonKeybinding));

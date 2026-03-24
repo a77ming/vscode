@@ -107,12 +107,33 @@
 		font-family: var(--monaco-monospace-font);
 		font-size: 11px;
 		line-height: 1;
-		padding: 2px 6px;
+		padding: 2px 4px;
 		border: 1px solid transparent;
 		border-radius: 2px;
 		background-color: var(--vscode-keybindingLabel-background);
 		color: var(--vscode-keybindingLabel-foreground);
 		box-shadow: none;
+	}
+
+	.agent-sessions-new-button-container .monaco-button .new-session-keybinding-hint .monaco-keybinding {
+		line-height: 1;
+	}
+
+	.agent-sessions-new-button-container .monaco-button .new-session-keybinding-hint .monaco-keybinding > .monaco-keybinding-key {
+		margin: 0 1px;
+		padding: 0;
+		min-width: auto;
+		border: 0;
+		background-color: transparent;
+		box-shadow: none;
+	}
+
+	.agent-sessions-new-button-container .monaco-button .new-session-keybinding-hint .monaco-keybinding > .monaco-keybinding-key:first-child {
+		margin-left: 0;
+	}
+
+	.agent-sessions-new-button-container .monaco-button .new-session-keybinding-hint .monaco-keybinding > .monaco-keybinding-key:last-child {
+		margin-right: 0;
 	}
 
 	.agent-sessions-control-container {
