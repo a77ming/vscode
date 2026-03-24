@@ -7,7 +7,6 @@ import './media/sessionsViewPane.css';
 import * as DOM from '../../../../base/browser/dom.js';
 import { Codicon } from '../../../../base/common/codicons.js';
 import { KeyCode, KeyMod } from '../../../../base/common/keyCodes.js';
-import { isMacintosh } from '../../../../base/common/platform.js';
 import { autorun } from '../../../../base/common/observable.js';
 import { ContextKeyExpr, IContextKey, IContextKeyService, RawContextKey } from '../../../../platform/contextkey/common/contextkey.js';
 import { EditorsVisibleContext } from '../../../../workbench/common/contextkeys.js';
@@ -150,10 +149,9 @@ export class AgenticSessionsViewPane extends ViewPane {
 
 		// New Session Button
 		const newSessionButtonContainer = DOM.append(sessionsContent, $('.agent-sessions-new-button-container'));
-		const keybindingModifierLabel = isMacintosh ? '\u2318' : 'Ctrl';
-		const keybindingKeyLabel = 'N';
-		const keybindingLabel = `${keybindingModifierLabel} ${keybindingKeyLabel}`;
-		const keybindingAriaLabel = isMacintosh ? 'Command+N' : 'Control+N';
+		const keybinding = this.keybindingService.lookupKeybinding(ACTION_ID_NEW_CHAT);
+		const keybindingLabel = keybinding?.getLabel();
+		const keybindingAriaLabel = keybinding?.getAriaLabel();
 		const newSessionButtonTitle = keybindingLabel
 			? localize('newSessionButtonTitle', "New Session ({0})", keybindingLabel)
 			: localize('newSessionButtonTitleWithoutKeybinding', "New Session");
@@ -174,12 +172,7 @@ export class AgenticSessionsViewPane extends ViewPane {
 		DOM.append(buttonLabel, ...Array.from(newSessionButton.element.childNodes));
 		DOM.reset(newSessionButton.element, buttonLabel);
 		if (keybindingLabel) {
-			const keybindingHint = $('span.new-session-keybinding-hint');
-			DOM.append(keybindingHint,
-				$(`span.new-session-keybinding-modifier${isMacintosh ? '.mac' : ''}`, undefined, keybindingModifierLabel),
-				$('span.new-session-keybinding-key', undefined, keybindingKeyLabel)
-			);
-			DOM.append(newSessionButton.element, keybindingHint);
+			DOM.append(newSessionButton.element, $('span.new-session-keybinding-hint', undefined, keybindingLabel));
 		}
 
 		// Sessions Control

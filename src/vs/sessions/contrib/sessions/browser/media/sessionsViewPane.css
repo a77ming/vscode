@@ -102,9 +102,7 @@
 	}
 
 	.agent-sessions-new-button-container .monaco-button .new-session-keybinding-hint {
-		display: inline-flex;
-		align-items: center;
-		gap: 4px;
+		display: inline-block;
 		flex-shrink: 0;
 		font-family: var(--monaco-monospace-font);
 		font-size: 11px;
@@ -115,12 +113,6 @@
 		background-color: var(--vscode-keybindingLabel-background);
 		color: var(--vscode-keybindingLabel-foreground);
 		box-shadow: none;
-	}
-
-	.agent-sessions-new-button-container .monaco-button .new-session-keybinding-hint .new-session-keybinding-modifier.mac {
-		font-size: 12px;
-		line-height: 1;
-		transform: translateY(0.5px);
 	}
 
 	.agent-sessions-control-container {
