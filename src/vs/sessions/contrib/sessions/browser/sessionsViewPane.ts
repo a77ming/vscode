@@ -49,6 +49,7 @@ const SessionsViewSortingContext = new RawContextKey<string>('sessionsView.sorti
 const IsRepositoryGroupCappedContext = new RawContextKey<boolean>('sessionsView.isRepositoryGroupCapped', true);
 const GROUPING_STORAGE_KEY = 'agentSessions.grouping';
 const SORTING_STORAGE_KEY = 'agentSessions.sorting';
+const SESSIONS_NEW_CHAT_ACTION_ID = 'workbench.action.sessions.newChat';
 
 export class AgenticSessionsViewPane extends ViewPane {
 
@@ -162,7 +163,9 @@ export class AgenticSessionsViewPane extends ViewPane {
 		DOM.append(buttonLabel, ...Array.from(newSessionButton.element.childNodes));
 		DOM.reset(newSessionButton.element, buttonLabel);
 		const updateNewSessionButtonKeybinding = () => {
-			const keybinding = this.keybindingService.lookupKeybinding(ACTION_ID_NEW_CHAT) ?? this.keybindingService.lookupKeybindings(ACTION_ID_NEW_CHAT)[0];
+			const primaryKeybinding = this.keybindingService.lookupKeybinding(SESSIONS_NEW_CHAT_ACTION_ID);
+			const resolvedKeybindings = this.keybindingService.lookupKeybindings(SESSIONS_NEW_CHAT_ACTION_ID);
+			const keybinding = primaryKeybinding ?? resolvedKeybindings[0];
 			const keybindingLabel = keybinding?.getLabel();
 			const keybindingAriaLabel = keybinding?.getAriaLabel();
 			newSessionButton.element.title = keybindingLabel
