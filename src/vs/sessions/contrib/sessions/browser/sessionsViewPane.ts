@@ -6,6 +6,7 @@
 import './media/sessionsViewPane.css';
 import * as DOM from '../../../../base/browser/dom.js';
 import { Codicon } from '../../../../base/common/codicons.js';
+import { Event } from '../../../../base/common/event.js';
 import { KeyCode, KeyMod } from '../../../../base/common/keyCodes.js';
 import { autorun } from '../../../../base/common/observable.js';
 import { ContextKeyExpr, IContextKey, IContextKeyService, RawContextKey } from '../../../../platform/contextkey/common/contextkey.js';
@@ -149,21 +150,10 @@ export class AgenticSessionsViewPane extends ViewPane {
 
 		// New Session Button
 		const newSessionButtonContainer = DOM.append(sessionsContent, $('.agent-sessions-new-button-container'));
-		const keybinding = this.keybindingService.lookupKeybinding(ACTION_ID_NEW_CHAT) ?? this.keybindingService.lookupKeybindings(ACTION_ID_NEW_CHAT)[0];
-		const keybindingLabel = keybinding?.getLabel();
-		const keybindingAriaLabel = keybinding?.getAriaLabel();
-		const newSessionButtonTitle = keybindingLabel
-			? localize('newSessionButtonTitle', "New Session ({0})", keybindingLabel)
-			: localize('newSessionButtonTitleWithoutKeybinding', "New Session");
-		const newSessionButtonAriaLabel = keybindingAriaLabel
-			? localize('newSessionButtonAriaLabel', "New Session ({0})", keybindingAriaLabel)
-			: localize('newSessionButtonAriaLabelWithoutKeybinding', "New Session");
 		const newSessionButton = this._register(new Button(newSessionButtonContainer, {
 			...defaultButtonStyles,
 			secondary: true,
 			supportIcons: true,
-			title: newSessionButtonTitle,
-			ariaLabel: newSessionButtonAriaLabel,
 		}));
 		newSessionButton.label = `$(${Codicon.plus.id}) ${localize('sessionLabel', "Session")}`;
 		this._register(newSessionButton.onDidClick(() => this.activeSessionService.openNewSessionView()));
@@ -171,9 +161,22 @@ export class AgenticSessionsViewPane extends ViewPane {
 		const buttonLabel = $('.new-session-button-label');
 		DOM.append(buttonLabel, ...Array.from(newSessionButton.element.childNodes));
 		DOM.reset(newSessionButton.element, buttonLabel);
-		if (keybindingLabel) {
-			DOM.append(newSessionButton.element, $('span.new-session-keybinding-hint', undefined, keybindingLabel));
-		}
+		const updateNewSessionButtonKeybinding = () => {
+			const keybinding = this.keybindingService.lookupKeybinding(ACTION_ID_NEW_CHAT) ?? this.keybindingService.lookupKeybindings(ACTION_ID_NEW_CHAT)[0];
+			const keybindingLabel = keybinding?.getLabel();
+			const keybindingAriaLabel = keybinding?.getAriaLabel();
+			newSessionButton.element.title = keybindingLabel
+				? localize('newSessionButtonTitle', "New Session ({0})", keybindingLabel)
+				: localize('newSessionButtonTitleWithoutKeybinding', "New Session");
+			newSessionButton.element.setAttribute('aria-label', keybindingAriaLabel
+				? localize('newSessionButtonAriaLabel', "New Session ({0})", keybindingAriaLabel)
+				: localize('newSessionButtonAriaLabelWithoutKeybinding', "New Session"));
+			DOM.reset(newSessionButton.element, buttonLabel);
+			if (keybindingLabel) {
+				DOM.append(newSessionButton.element, $('span.new-session-keybinding-hint', undefined, keybindingLabel));
+			}
+		};
+		this._register(Event.runAndSubscribe(this.keybindingService.onDidUpdateKeybindings, updateNewSessionButtonKeybinding));
 
 		// Sessions Control
 		this.sessionsControlContainer = DOM.append(sessionsContent, $('.agent-sessions-control-container'));
