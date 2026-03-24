@@ -149,7 +149,7 @@ export class AgenticSessionsViewPane extends ViewPane {
 
 		// New Session Button
 		const newSessionButtonContainer = DOM.append(sessionsContent, $('.agent-sessions-new-button-container'));
-		const keybinding = this.keybindingService.lookupKeybinding(ACTION_ID_NEW_CHAT);
+		const keybinding = this.keybindingService.lookupKeybinding(ACTION_ID_NEW_CHAT) ?? this.keybindingService.lookupKeybindings(ACTION_ID_NEW_CHAT)[0];
 		const keybindingLabel = keybinding?.getLabel();
 		const keybindingAriaLabel = keybinding?.getAriaLabel();
 		const newSessionButtonTitle = keybindingLabel
